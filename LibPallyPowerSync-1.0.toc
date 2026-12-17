@@ -1,0 +1,11 @@
+## Interface: 16001, 11509
+## Title: LibPallyPowerSync-1.0
+## Notes: Reads and writes PallyPower's addon messages (prefix PLPWR): who knows which blessings and auras, and who gives what.
+## IconTexture: Interface\Icons\Spell_Holy_GreaterBlessingofKings
+## Author: Langmans
+## Version: @project-version@
+## Category: Library
+## X-License: MIT
+
+Libs\LibStub\LibStub.lua
+lib.xml

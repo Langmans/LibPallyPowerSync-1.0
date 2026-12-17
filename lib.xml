@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- What an addon that embeds the library includes. LibStub must be loaded before: the addon's own
+         copy, or this one's .toc. -->
+    <Script file="LibPallyPowerSync-1.0.lua"/>
+</Ui>

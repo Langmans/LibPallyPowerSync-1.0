@@ -1,0 +1,9 @@
+-- luacov settings, used by `busted --coverage` and by tests/check.lua for the report.
+-- Only the library's own file counts; LibStub (Libs/) and the tests do not.
+return {
+    statsfile = "coverage/luacov.stats.out",
+    reportfile = "coverage/lcov.info",
+    -- luacov matches the names without ".lua".
+    include = { "^%.?/?LibPallyPowerSync%-1%.0$" },
+    exclude = { "Libs/", "tests/" },
+}
