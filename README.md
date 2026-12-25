@@ -11,7 +11,7 @@ group with PallyPower and everything built on its protocol without rebuilding
 the format.
 
 > [!NOTE]
-> **Where it comes from:** [Lightsworn](https://github.com/Langmans/Lightsworn), a blessing addon that
+> **Inspiration:** [Lightsworn](https://github.com/Langmans/Lightsworn), a blessing addon that
 > speaks PallyPower. Its protocol code became a library, so other addons can read and send the same.
 
 It does three things:
