@@ -9,6 +9,7 @@
 ---@field kinds table<string, string> what a decoded message is
 ---@field CLASSES_ERA string[] PallyPower's classes on Classic Era, the pets ninth
 ---@field CLASSES_FOREVER string[] the same on WoW: Forever, the shamans ninth
+---@field COOLDOWNS string[] the spells of the status line, in its order
 ---@field BLESSINGS table<string, number> blessing -> its number in the messages
 ---@field AURAS table<string, number> aura -> its number in the messages
 ---@field NewCodec fun(self: LibPallyPowerSync, options: LibPallyPowerSyncOptions): LibPallyPowerSyncCodec
@@ -33,7 +34,7 @@ ChatThrottleLib = nil
 ---@field Row fun(name: string, assign: table<string, string>): string
 ---@field Aura fun(name: string, aura: string?): string
 ---@field Overrides fun(name: string, list: LibPallyPowerSyncOverride[]): string[]
----@field Status fun(free: boolean, symbols: number): string
+---@field Status fun(free: boolean, symbols: number, cooldowns: table<string, LibPallyPowerSyncCooldown>?): string
 ---@field Decode fun(text: string): LibPallyPowerSyncMessage?
 
 ---@class LibPallyPowerSyncOptions
@@ -54,6 +55,10 @@ ChatThrottleLib = nil
 ---@field key? string nil takes it away
 
 ---A received message; which fields it has depends on its kind.
+---@class LibPallyPowerSyncCooldown
+---@field total number seconds of the whole cooldown, 0 when ready
+---@field left number seconds until it is ready
+
 ---@class LibPallyPowerSyncMessage
 ---@field kind string a kinds value
 ---@field name string
@@ -66,3 +71,4 @@ ChatThrottleLib = nil
 ---@field keepAuras? boolean
 ---@field free boolean
 ---@field symbols? number
+---@field cooldowns? table<string, LibPallyPowerSyncCooldown> by spell, without those they do not know

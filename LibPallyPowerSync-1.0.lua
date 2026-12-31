@@ -7,7 +7,7 @@
 --   local message = codec.Decode(text) -- { kind = "assign", name = "Bo", class = "WARRIOR", key = "might" }
 
 -- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
-local MAJOR, MINOR = "LibPallyPowerSync-1.0", 1
+local MAJOR, MINOR = "LibPallyPowerSync-1.0", 2
 
 ---@type LibPallyPowerSync?
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
@@ -49,6 +49,9 @@ lib.CLASSES_FOREVER = { "WARRIOR", "ROGUE", "PRIEST", "DRUID", "PALADIN", "HUNTE
 -- The blessings and auras by their number in the messages.
 lib.BLESSINGS = { wisdom = 1, might = 2, kings = 3, salvation = 4, light = 5, sanctuary = 6 }
 lib.AURAS = { devotion = 1, retribution = 2, concentration = 3, shadow = 4, frost = 5, fire = 6, sanctity = 7 }
+
+-- The spells whose cooldowns a paladin tells, in the order of the status line.
+lib.COOLDOWNS = { "layOnHands", "divineIntervention" }
 
 local MAX_LENGTH = 255
 local MAX_OVERRIDES = 5 -- to one message, as PallyPower does
@@ -274,11 +277,18 @@ function lib:NewCodec(options)
         return texts
     end
 
+    -- PallyPower takes a paladin's cooldowns only once after each SELF of theirs: send that before a new status.
     ---@param free boolean whether anyone may change this paladin's assignments
     ---@param symbols number of Kings
+    ---@param cooldowns table<string, LibPallyPowerSyncCooldown>? by spell, without those that are not known
     ---@return string
-    function codec.Status(free, symbols)
-        return ("FREEASSIGN %s | SYMCOUNT %d | COOLDOWNS:n:n:n:n"):format(free and "YES" or "NO", symbols)
+    function codec.Status(free, symbols, cooldowns)
+        local text = ("FREEASSIGN %s | SYMCOUNT %d | COOLDOWNS"):format(free and "YES" or "NO", symbols)
+        for _, spell in ipairs(lib.COOLDOWNS) do
+            local cooldown = cooldowns and cooldowns[spell]
+            text = text .. (cooldown and (":%d:%d"):format(cooldown.total, math.ceil(cooldown.left)) or ":n:n")
+        end
+        return text
     end
 
     -- Received texts: each reader gets what follows the message's word.
@@ -373,12 +383,26 @@ function lib:NewCodec(options)
     end
 
     ---@param rest string
+    ---@return table<string, LibPallyPowerSyncCooldown>?
+    local function ReadCooldowns(rest)
+        local parts = { rest:match("COOLDOWNS:([^:]*):([^:]*):([^:]*):([^:]*)$") }
+        if #parts == 0 then return nil end
+        local cooldowns = {} ---@type table<string, LibPallyPowerSyncCooldown>
+        for index, spell in ipairs(lib.COOLDOWNS) do
+            local total, left = tonumber(parts[2 * index - 1]), tonumber(parts[2 * index])
+            if total and left then cooldowns[spell] = { total = total, left = left } end
+        end
+        return cooldowns
+    end
+
+    ---@param rest string
     ---@return table?
     function readers.FREEASSIGN(rest)
         return {
             kind = kinds.status,
             free = rest:find("^YES") ~= nil,
             symbols = tonumber(rest:match("SYMCOUNT (%d+)")),
+            cooldowns = ReadCooldowns(rest),
         }
     end
 

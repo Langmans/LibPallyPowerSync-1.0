@@ -50,7 +50,7 @@ out, so it never takes away one that is there.
 | `Sync.REQ` | `REQ`: tell me what you have | `req` |
 | `codec.Self(known, assign)` | `SELF`: what I can bless, and whom | `self`: `known`, `assign` |
 | `codec.Auras(known, aura)` | `ASELF`: my auras, and the one held | `auras`: `known`, `aura` |
-| `codec.Status(free, symbols)` | `FREEASSIGN`: may others assign me, my Symbols of Kings | `status`: `free`, `symbols` |
+| `codec.Status(free, symbols, cooldowns)` | `FREEASSIGN`: may others assign me, my Symbols of Kings, my cooldowns | `status`: `free`, `symbols`, `cooldowns` |
 | `codec.Assign(name, class, key)` | `ASSIGN`: one cell | `assign`: `name`, `class`, `key` |
 | `codec.Row(name, assign)` | `PASSIGN`: a whole row | `passign`: `name`, `assign` |
 | — | `MASSIGN`: one blessing for every class | `massign`: `name`, `key` |
@@ -61,6 +61,10 @@ out, so it never takes away one that is there.
 
 `known` is key → `{ rank, talent }`, `assign` class → blessing key, an override
 `{ player, class, key }` (and `name`, the paladin, when read).
+
+`cooldowns` is `{ layOnHands = { total, left }, divineIntervention = { total, left } }` in seconds,
+both 0 when ready. One that is missing goes out as `n:n`: not learned, or not known.
+PallyPower takes them only once after each `SELF`, so send that and `ASELF` first when one changes.
 
 ## Sending once
 
@@ -88,7 +92,7 @@ digits, rank and talent points, `nn` when not known.
 |---|---|
 | `SELF` | `SELF <rank+talent ×6>@<digit per class>` |
 | `ASELF` | `ASELF <rank+talent ×7>@<aura>` |
-| `FREEASSIGN` | `FREEASSIGN YES\|NO \| SYMCOUNT <n> \| COOLDOWNS:n:n:n:n` |
+| `FREEASSIGN` | `FREEASSIGN YES\|NO \| SYMCOUNT <n> \| COOLDOWNS:<total>:<left>:<total>:<left>`, first Lay on Hands, then Divine Intervention |
 | `ASSIGN` | `ASSIGN <paladin> <class> <blessing>` |
 | `PASSIGN` | `PASSIGN <paladin>@<digit per class>` |
 | `MASSIGN` | `MASSIGN <paladin> <blessing>` |

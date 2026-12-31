@@ -77,7 +77,29 @@ describe("the PLPWR messages", function()
     it("the status line: free assign and the symbols", function()
         assert.are.equal("FREEASSIGN YES | SYMCOUNT 12 | COOLDOWNS:n:n:n:n", codec.Status(true, 12))
         assert.are.equal("FREEASSIGN NO | SYMCOUNT 0 | COOLDOWNS:n:n:n:n", codec.Status(false, 0))
-        assert.are.same({ kind = kinds.status, free = true, symbols = 12 }, codec.Decode(codec.Status(true, 12)))
+        assert.are.same(
+            { kind = kinds.status, free = true, symbols = 12, cooldowns = {} },
+            codec.Decode(codec.Status(true, 12))
+        )
+    end)
+
+    it("the cooldowns of the status line: Lay on Hands, then Divine Intervention", function()
+        local layOnHands, divineIntervention = { total = 1200, left = 300 }, { total = 0, left = 0 }
+        local both = { layOnHands = layOnHands, divineIntervention = divineIntervention }
+        assert.are.equal("FREEASSIGN NO | SYMCOUNT 3 | COOLDOWNS:1200:300:0:0", codec.Status(false, 3, both))
+        assert.are.equal(
+            "FREEASSIGN NO | SYMCOUNT 3 | COOLDOWNS:n:n:3600:12",
+            codec.Status(false, 3, { divineIntervention = { total = 3600, left = 11.2 } })
+        )
+        assert.are.same(both, codec.Decode(codec.Status(true, 0, both)).cooldowns)
+    end)
+
+    it("the cooldowns as PallyPower writes them, with fractions, and none for what it doesn't say", function()
+        local message = codec.Decode("FREEASSIGN YES | SYMCOUNT 0 | COOLDOWNS:3600:59.75:n:n")
+        assert.are.same({ layOnHands = { total = 3600, left = 59.75 } }, message.cooldowns)
+        assert.are.same({}, codec.Decode("FREEASSIGN YES | SYMCOUNT 0 | COOLDOWNS:n:n:0:n").cooldowns)
+        assert.is_nil(codec.Decode("FREEASSIGN YES | SYMCOUNT 0").cooldowns)
+        assert.is_nil(codec.Decode("FREEASSIGN YES | SYMCOUNT 0 | COOLDOWNS:1").cooldowns)
     end)
 
     it("the short ones", function()
